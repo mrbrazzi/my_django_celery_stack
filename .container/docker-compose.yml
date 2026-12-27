@@ -1,5 +1,3 @@
-version: "3"
-
 services:
   my_stack_rabbit:
     image: my_stack/rabbit
@@ -10,16 +8,15 @@ services:
         - TZ=${TIMEZONE}
     container_name: my_stack_rabbit
     hostname: my_stack_rabbit
-    privileged: true
     environment:
       - RABBITMQ_DEFAULT_USER=${RABBITMQ_DEFAULT_USER}
-      - RABBITMQ_DEFAULT_PASS=${RABBITMQ_DEFAULT_PASS}
+      - RABBITMQ_DEFAULT_PASS=${RABBITMQ_DEFAULT_PASS:?set it in .container/.env}
     volumes:
       - my_stack_rabbitmq:/var/lib/rabbitmq
     ports:
-      - "${RABBITMQ_NODE_HOST_PORT}:5672"
-      - "${RABBITMQ_MANAGEMENT_HTTP_HOST_PORT}:15672"
-      - "${RABBITMQ_MANAGEMENT_HTTPS_HOST_PORT}:15671"
+      - "127.0.0.1:${RABBITMQ_NODE_HOST_PORT}:5672"
+      - "127.0.0.1:${RABBITMQ_MANAGEMENT_HTTP_HOST_PORT}:15672"
+      - "127.0.0.1:${RABBITMQ_MANAGEMENT_HTTPS_HOST_PORT}:15671"
     networks:
       - my_stack_backend
     restart: unless-stopped
@@ -39,7 +36,7 @@ services:
       - TIME_ZONE=${TIMEZONE}
       - LOG_LEVEL=${CELERY_LOG_LEVEL_BEAT}
     volumes:
-      - ./.shared/local.env:/app/src/.env
+      - ../.env:/app/src/.env:ro
     networks:
       - my_stack_backend
     depends_on:
@@ -61,8 +58,8 @@ services:
       - TIME_ZONE=${TIMEZONE}
       - LOG_LEVEL=${CELERY_LOG_LEVEL_WORKER}
     volumes:
-      - ./.shared/local.env:/app/src/.env
-      - ./celery_worker/logs:/app/src/logs
+      - ../.env:/app/src/.env:ro
+      - my_stack_worker_logs:/app/src/logs
     networks:
       - my_stack_backend
     restart: unless-stopped
@@ -78,10 +75,11 @@ services:
     container_name: my_stack_celery_browser
     hostname: my_stack_celery_browser
     environment:
-      - CELERY_BROKER_URL=amqp://${CELERY_BROKER_USER}:${CELERY_BROKER_PASSWORD}@${CELERY_BROKER_HOST}:5672//
+      - CELERY_BROKER_URL=amqp://${CELERY_BROKER_USER}:${CELERY_BROKER_PASSWORD:?set it in .container/.env}@${CELERY_BROKER_HOST}:5672//
+      - FLOWER_BASIC_AUTH=${FLOWER_USER}:${FLOWER_PASSWORD:?set it in .container/.env}
     command: --port=${FLOWER_PORT}
     ports:
-      - "${FLOWER_PORT}:${FLOWER_PORT}"
+      - "127.0.0.1:${FLOWER_PORT}:${FLOWER_PORT}"
     networks:
       - my_stack_backend
     depends_on:
@@ -91,6 +89,7 @@ services:
 
 volumes:
   my_stack_rabbitmq:
+  my_stack_worker_logs:
 
 networks:
   my_stack_backend:
