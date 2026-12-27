@@ -174,6 +174,11 @@ CELERY_TASK_DEFAULT_EXCHANGE = os.getenv('CELERY_TASK_DEFAULT_EXCHANGE')
 CELERY_TASK_DEFAULT_ROUTING_KEY = os.getenv('CELERY_TASK_DEFAULT_ROUTING_KEY')
 CELERY_TASK_STORE_ERRORS_EVEN_IF_IGNORED = True
 
+# RabbitMQ 4.x rejects transient non-exclusive queues, which are Celery's default
+# for remote control and events. Declare them as exclusive instead.
+CELERY_CONTROL_QUEUE_EXCLUSIVE = True
+CELERY_EVENT_QUEUE_EXCLUSIVE = True
+
 # By default we will ignore result
 # If you want to see results and try out tasks interactively, change it to False
 # Or change this setting on tasks level

@@ -1,4 +1,4 @@
-FROM rabbitmq:alpine
+FROM rabbitmq:4.4.2-alpine
 
 ARG TZ=UTC
 ENV TZ ${TZ}

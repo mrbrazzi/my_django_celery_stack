@@ -28,7 +28,6 @@ RUN apt-get -qq update && \
     apt-get -qqy install  \
     apt-utils \
     locales  \
-    python-virtualenv \
     build-essential \
     gettext \
     xvfb && \
@@ -58,7 +57,7 @@ RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && \
 
 # .: 5. Create file system Add application user and group
 RUN groupadd -r -g $APP_GROUP_GID $APP_GROUP && useradd -r -u $APP_USER_UID -d $APP_HOME -g $APP_GROUP $APP_USER
-RUN mkdir -p $STATIC_HOME && mkdir -p $MEDIA_HOME && mkdir -p $VENV_HOME
+RUN mkdir -p $STATIC_HOME && mkdir -p $MEDIA_HOME && mkdir -p $VENV_HOME && mkdir -p $SRC_HOME/logs
 RUN chown -R $APP_USER:$APP_GROUP $SRC_HOME $VENV_HOME
 
 
@@ -67,7 +66,7 @@ RUN chown -R $APP_USER:$APP_GROUP $SRC_HOME $VENV_HOME
 # .: 1. Set the workdir to the APP_HOME
 WORKDIR $APP_HOME
 # .: 2. Define virtualenv environment
-RUN virtualenv -p python $VENV_HOME
+RUN python -m venv $VENV_HOME
 # .: 3. Copy requirements and install them
 COPY ./requirements.txt $SRC_HOME
 SHELL ["/bin/bash", "-c"]

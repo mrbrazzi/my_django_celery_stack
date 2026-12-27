@@ -6,4 +6,4 @@ shopt -s extglob globstar
 source $VENV_HOME/bin/activate
 cd $SRC_HOME
 python manage.py migrate
-celery worker -A celery_app.celery -E --loglevel=$LOG_LEVEL
+exec celery -A celery_app.celery worker -E --loglevel=$LOG_LEVEL
