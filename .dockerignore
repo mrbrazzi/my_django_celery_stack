@@ -177,8 +177,8 @@ celerybeat.pid
 # SageMath parsed files
 *.sage.py
 
-# Environments
-.env
+# Environments (contain credentials, never bake them into images)
+**/.env
 .venv
 env/
 venv/
@@ -277,5 +277,6 @@ Temporary Items
 ### Custom files
 .ci
 .dockerignore
+.git
 .gitignore
 .gitlab-ci.yml
